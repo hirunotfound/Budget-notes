@@ -9,16 +9,14 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-paper: rgba(247, 246, 242, 0.88);
-      --bg-card: rgba(255, 255, 255, 0.86);
-      --bg-tea: rgba(230, 236, 228, 0.88);
+      --bg-card: rgba(255, 255, 255, 0.88);
+      --bg-tea: rgba(230, 236, 228, 0.90);
       --ink-main: #24221F;
       --ink-muted: #5C5852;
       --border-line: #C8C3B8;
       --accent-red: #A8382B;
       --accent-green: #2F5D50;
       --accent-blue: #2B547E;
-      --accent-amber: #B4651E;
       --shadow-soft: 0 8px 30px rgba(36, 34, 31, 0.08);
     }
 
@@ -39,12 +37,11 @@
 
     .serif { font-family: 'Noto Serif', serif; }
 
-    /* Top Header & Currency Switcher */
     header {
       position: sticky;
       top: 0;
       z-index: 100;
-      background: rgba(247, 246, 242, 0.94);
+      background: rgba(247, 246, 242, 0.95);
       backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border-line);
     }
@@ -60,23 +57,25 @@
       gap: 12px;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .brand { display: flex; align-items: center; gap: 10px; }
 
     .seal {
-      width: 30px;
-      height: 30px;
-      border: 1.5px solid var(--accent-red);
-      color: var(--accent-red);
+      width: 32px;
+      height: 32px;
+      border: 1.5px solid var(--accent-blue);
+      color: var(--accent-blue);
       font-family: 'Noto Serif', serif;
       font-weight: 700;
-      font-size: 13px;
+      font-size: 12px;
       display: grid;
       place-items: center;
-      border-radius: 3px;
+      border-radius: 4px;
+      transition: 0.2s;
+    }
+
+    body.mode-VND .seal {
+      border-color: var(--accent-red);
+      color: var(--accent-red);
     }
 
     .ledger-tabs {
@@ -85,12 +84,13 @@
       padding: 4px;
       border-radius: 8px;
       border: 1px solid var(--border-line);
+      gap: 4px;
     }
 
     .ledger-btn {
       border: none;
       background: transparent;
-      padding: 7px 16px;
+      padding: 8px 18px;
       border-radius: 6px;
       font-weight: 600;
       font-size: 13.5px;
@@ -99,26 +99,19 @@
       transition: all 0.2s;
     }
 
+    .ledger-btn:hover { color: var(--ink-main); }
+
     .ledger-btn.active {
       background: #FFFFFF;
-      color: var(--ink-main);
-      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
     }
 
     .ledger-btn.active[data-curr="EUR"] { color: var(--accent-blue); }
     .ledger-btn.active[data-curr="VND"] { color: var(--accent-red); }
 
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
-    select, input, button {
-      font-family: inherit;
-      font-size: 13.5px;
-    }
+    select, input, button { font-family: inherit; font-size: 13.5px; }
 
     .btn {
       padding: 7px 13px;
@@ -137,7 +130,6 @@
     .btn-danger { color: var(--accent-red); border-color: rgba(168, 56, 43, 0.35); }
     .btn-danger:hover { background: rgba(168, 56, 43, 0.08); }
 
-    /* Quick Navigation Bar */
     .quick-nav {
       background: rgba(255, 255, 255, 0.78);
       border-top: 1px solid rgba(200, 195, 184, 0.5);
@@ -163,12 +155,8 @@
       transition: 0.15s;
     }
 
-    .nav-link:hover, .nav-link.active {
-      background: var(--ink-main);
-      color: #fff;
-    }
+    .nav-link:hover { background: var(--ink-main); color: #fff; }
 
-    /* Main Container */
     main {
       max-width: 1140px;
       margin: 24px auto 60px;
@@ -182,12 +170,15 @@
       background: var(--bg-card);
       backdrop-filter: blur(12px);
       border: 1px solid var(--border-line);
+      border-top: 3px solid var(--accent-blue);
       border-radius: 10px;
       padding: 22px;
       box-shadow: var(--shadow-soft);
-      scroll-margin-top: 110px;
+      scroll-margin-top: 115px;
+      transition: border-color 0.25s;
     }
 
+    body.mode-VND .card { border-top-color: var(--accent-red); }
     .card-tea { background: var(--bg-tea); }
 
     .section-header {
@@ -201,11 +192,7 @@
       border-bottom: 1px solid var(--border-line);
     }
 
-    .section-title {
-      font-family: 'Noto Serif', serif;
-      font-size: 18px;
-      font-weight: 700;
-    }
+    .section-title { font-family: 'Noto Serif', serif; font-size: 18px; font-weight: 700; }
 
     .badge {
       font-size: 12px;
@@ -216,12 +203,11 @@
       background: #fff;
     }
 
-    /* Grid Layouts */
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
     .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
 
     .stat-box {
-      background: rgba(255, 255, 255, 0.75);
+      background: rgba(255, 255, 255, 0.78);
       border: 1px solid var(--border-line);
       border-radius: 8px;
       padding: 14px 16px;
@@ -231,12 +217,7 @@
     .stat-value { font-family: 'Noto Serif', serif; font-size: 21px; font-weight: 700; }
     .stat-sub { font-size: 12px; color: var(--ink-muted); margin-top: 4px; }
 
-    .form-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-    }
+    .form-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 
     input[type="text"], input[type="number"], select {
       padding: 8px 11px;
@@ -246,12 +227,8 @@
       color: var(--ink-main);
     }
 
-    input:focus, select:focus {
-      outline: none;
-      border-color: var(--ink-main);
-    }
+    input:focus, select:focus { outline: none; border-color: var(--ink-main); }
 
-    /* Tables */
     .table-wrap { overflow-x: auto; margin-top: 12px; }
     table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
     th, td {
@@ -271,7 +248,6 @@
     }
     .tag-fixed { background: rgba(43, 84, 126, 0.14); color: var(--accent-blue); }
 
-    /* Progress bar */
     .progress-bg {
       width: 100%;
       height: 8px;
@@ -280,13 +256,8 @@
       overflow: hidden;
       margin: 6px 0;
     }
-    .progress-fill {
-      height: 100%;
-      background: var(--accent-green);
-      transition: width 0.3s;
-    }
+    .progress-fill { height: 100%; background: var(--accent-green); transition: width 0.3s; }
 
-    /* Modal */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -318,416 +289,17 @@
     }
   </style>
 </head>
-<body>
+<body class="mode-EUR">
 
 <header>
   <div class="header-inner">
     <div class="brand">
-      <div class="seal">SỔ</div>
+      <div class="seal" id="brandSeal">EUR</div>
       <div>
         <div class="serif" style="font-weight:700; font-size:16px;">Quản Lý Tài Chính Cá Nhân</div>
-        <div style="font-size:11.5px; color:var(--ink-muted);" id="activeLedgerLabel">Đang mở: Sổ Euro (€) — Dữ liệu độc lập</div>
+        <div style="font-size:12px; font-weight:600; color:var(--accent-blue);" id="activeLedgerLabel">Đang mở: Sổ Euro (€)</div>
       </div>
     </div>
 
-    <!-- Chuyển đổi 2 sổ tiền tệ riêng biệt -->
     <div class="ledger-tabs" role="tablist">
-      <button class="ledger-btn active" data-curr="EUR" onclick="switchLedger('EUR')">🇪🇺 Sổ Euro (€)</button>
-      <button class="ledger-btn" data-curr="VND" onclick="switchLedger('VND')">🇻🇳 Sổ VND (₫)</button>
-    </div>
-
-    <div class="header-actions">
-      <select id="monthSelect" onchange="changeMonth(this.value)"></select>
-      <button class="btn" onclick="addNewMonth()">+ Tháng mới</button>
-      <button class="btn" onclick="openSheetsModal()">Google Sheets</button>
-    </div>
-  </div>
-
-  <nav class="quick-nav">
-    <div class="quick-nav-inner">
-      <a href="#sec-overview" class="nav-link">1. Thu nhập & Phân bổ</a>
-      <a href="#sec-recurring" class="nav-link">2. Chi cố định hàng tháng</a>
-      <a href="#sec-expenses" class="nav-link">3. Sổ chi tiêu tháng</a>
-      <a href="#sec-target" class="nav-link">4. Mục tiêu tháng sau</a>
-      <a href="#sec-longterm" class="nav-link">5. Chi dài hạn (>1 tháng)</a>
-      <a href="#sec-converter" class="nav-link">6. Quy đổi tỷ giá</a>
-    </div>
-  </nav>
-</header>
-
-<main>
-  <!-- 1. THU NHẬP & PHÂN BỔ -->
-  <section id="sec-overview" class="card">
-    <div class="section-header">
-      <h2 class="section-title">1. Thu nhập & Phân bổ tự động (<span class="curr-code">EUR</span>)</h2>
-      <div class="form-row">
-        <span style="font-size:13px; color:var(--ink-muted);">Thu nhập tháng <strong id="displayMonthLabel"></strong>:</span>
-        <input type="number" id="incomeInput" placeholder="Nhập thu nhập..." min="0" step="any" oninput="updateIncome(this.value)" style="width:170px; font-weight:600;">
-        <button class="btn btn-danger" onclick="resetCurrentMonth()" title="Đặt lại tháng này về 0">Làm trống tháng</button>
-      </div>
-    </div>
-
-    <div class="grid-4">
-      <div class="stat-box">
-        <div class="stat-label">Thiết yếu (Mục tiêu ≤ 50%)</div>
-        <div class="stat-value" id="statEssential">0</div>
-        <div class="stat-sub" id="subEssential">Hạn mức tối đa: 0</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-label">Chi khác (Dự kiến, Xã giao, Tự thưởng ≤ 10%)</div>
-        <div class="stat-value" id="statLifestyle">0</div>
-        <div class="stat-sub" id="subLifestyle">Hạn mức tối đa: 0</div>
-      </div>
-      <div class="stat-box" style="border-left: 3px solid var(--accent-blue);">
-        <div class="stat-label">Trích Quỹ dự phòng (15%)</div>
-        <div class="stat-value" id="statEmergency">0</div>
-        <div class="stat-sub" id="subEmergency">Còn lại thực tế: 0</div>
-      </div>
-      <div class="stat-box" style="border-left: 3px solid var(--accent-green);">
-        <div class="stat-label">Đầu tư / Tích lũy tương lai (25%)</div>
-        <div class="stat-value" id="statFuture">0</div>
-        <div class="stat-sub" id="subFuture">Thặng dư sau chi tiêu: 0</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 2. CHI CỐ ĐỊNH ĐỊNH KỲ (NHẬP 1 LẦN, TỰ TRỪ MỖI THÁNG) -->
-  <section id="sec-recurring" class="card card-tea">
-    <div class="section-header">
-      <div>
-        <h2 class="section-title">2. Chi cố định định kỳ hàng tháng (<span class="curr-code">EUR</span>)</h2>
-        <div style="font-size:12.5px; color:var(--ink-muted);">Nhập 1 lần (Netflix, Spotify, tiền nhà, gym...). Mỗi khi sang tháng mới hoặc mở sổ, hệ thống tự động trừ các khoản này.</div>
-      </div>
-      <span class="badge" id="recurringTotalBadge">Tổng cố định: 0</span>
-    </div>
-
-    <form class="form-row" onsubmit="addRecurringItem(event)">
-      <input type="text" id="recName" placeholder="Tên dịch vụ (VD: Netflix, Spotify, Tiền nhà...)" required style="flex:2; min-width:200px;">
-      <input type="number" id="recAmount" placeholder="Số tiền hàng tháng" required min="0.01" step="any" style="flex:1; min-width:130px;">
-      <select id="recCategory">
-        <option value="Thiết yếu">Thiết yếu</option>
-        <option value="Tự thưởng">Tự thưởng</option>
-        <option value="Dự kiến">Dự kiến</option>
-        <option value="Xã giao">Xã giao</option>
-        <option value="Khác">Khác</option>
-      </select>
-      <button type="submit" class="btn btn-primary">+ Lưu khoản cố định</button>
-    </form>
-
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Tên khoản cố định</th>
-            <th>Nhóm</th>
-            <th>Số tiền / tháng</th>
-            <th>Trạng thái</th>
-            <th style="text-align:right;">Thao tác</th>
-          </tr>
-        </thead>
-        <tbody id="recurringTableBody"></tbody>
-      </table>
-    </div>
-  </section>
-
-  <!-- 3. SỔ CHI TIÊU THÁNG HIỆN TẠI -->
-  <section id="sec-expenses" class="card">
-    <div class="section-header">
-      <h2 class="section-title">3. Chi tiết chi tiêu tháng <span id="expenseMonthTitle"></span> (<span class="curr-code">EUR</span>)</h2>
-      <div class="form-row">
-        <select id="filterCat" onchange="renderAll()">
-          <option value="ALL">Tất cả nhóm</option>
-          <option value="Thiết yếu">Thiết yếu</option>
-          <option value="Dự kiến">Dự kiến</option>
-          <option value="Xã giao">Xã giao</option>
-          <option value="Tự thưởng">Tự thưởng</option>
-          <option value="Khác">Khác</option>
-        </select>
-        <span class="badge" id="totalExpenseBadge">Tổng chi tháng: 0</span>
-      </div>
-    </div>
-
-    <form class="form-row" onsubmit="addExpense(event)">
-      <input type="text" id="expName" placeholder="Khoản chi phát sinh (VD: Siêu thị, Ăn tối...)" required style="flex:2; min-width:200px;">
-      <input type="number" id="expAmount" placeholder="Số tiền" required min="0.01" step="any" style="flex:1; min-width:130px;">
-      <select id="expCategory">
-        <option value="Thiết yếu">Thiết yếu</option>
-        <option value="Dự kiến">Dự kiến</option>
-        <option value="Xã giao">Xã giao</option>
-        <option value="Tự thưởng">Tự thưởng</option>
-        <option value="Khác">Khác</option>
-      </select>
-      <button type="submit" class="btn btn-primary">+ Thêm khoản chi</button>
-    </form>
-
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Khoản chi</th>
-            <th>Nhóm</th>
-            <th>Loại</th>
-            <th>Số tiền</th>
-            <th style="text-align:right;">Xóa</th>
-          </tr>
-        </thead>
-        <tbody id="expenseTableBody"></tbody>
-      </table>
-    </div>
-  </section>
-
-  <!-- 4. GỢI Ý MỤC TIÊU THÁNG SAU -->
-  <section id="sec-target" class="card">
-    <div class="section-header">
-      <h2 class="section-title">4. Đánh giá & Mục tiêu tháng sau (<span class="curr-code">EUR</span>)</h2>
-    </div>
-    <div id="adviceBox" style="font-size:14px; line-height:1.65;"></div>
-  </section>
-
-  <!-- 5. SỔ CHI TIÊU DÀI HẠN (> 1 THÁNG) -->
-  <section id="sec-longterm" class="card">
-    <div class="section-header">
-      <div>
-        <h2 class="section-title">5. Sổ chi tiêu dài hạn (Kỳ hạn > 1 tháng — <span class="curr-code">EUR</span>)</h2>
-        <div style="font-size:12.5px; color:var(--ink-muted);">Theo dõi trả góp, bảo hiểm năm, học phí... và trích từng kỳ vào sổ tháng.</div>
-      </div>
-    </div>
-
-    <form class="form-row" onsubmit="addLongTerm(event)">
-      <input type="text" id="ltName" placeholder="Tên khoản dài hạn (VD: Bảo hiểm năm, Trả góp máy...)" required style="flex:2; min-width:190px;">
-      <input type="number" id="ltTotal" placeholder="Tổng giá trị" required min="1" step="any" style="flex:1; min-width:120px;">
-      <input type="number" id="ltMonths" placeholder="Số tháng" required min="2" max="120" style="width:105px;">
-      <button type="submit" class="btn btn-primary">+ Thêm mục dài hạn</button>
-    </form>
-
-    <div id="longTermList" class="grid-2" style="margin-top:16px;"></div>
-  </section>
-
-  <!-- 6. CÔNG CỤ QUY ĐỔI TỶ GIÁ NHANH -->
-  <section id="sec-converter" class="card">
-    <div class="section-header">
-      <h2 class="section-title">6. Công cụ quy đổi tỷ giá tham khảo (EUR ↔ VND)</h2>
-      <div class="form-row">
-        <span style="font-size:12.5px;">Tỷ giá: 1 EUR =</span>
-        <input type="number" id="rateInput" value="27200" onchange="updateRate(this.value)" style="width:110px;">
-        <span style="font-size:12.5px;">VND</span>
-      </div>
-    </div>
-    <div class="form-row">
-      <div style="flex:1; min-width:200px;">
-        <label style="font-size:12px; color:var(--ink-muted); display:block; margin-bottom:4px;">Euro (€)</label>
-        <input type="number" id="convEur" placeholder="Nhập EUR..." oninput="convertFromEur(this.value)" style="width:100%;">
-      </div>
-      <div style="padding-top:18px; font-weight:700;">⇄</div>
-      <div style="flex:1; min-width:200px;">
-        <label style="font-size:12px; color:var(--ink-muted); display:block; margin-bottom:4px;">Việt Nam Đồng (₫)</label>
-        <input type="number" id="convVnd" placeholder="Nhập VND..." oninput="convertFromVnd(this.value)" style="width:100%;">
-      </div>
-    </div>
-  </section>
-</main>
-
-<!-- MODAL GOOGLE SHEETS -->
-<div id="sheetsModal" class="modal-backdrop">
-  <div class="modal">
-    <div class="section-header">
-      <h3 class="section-title">Đồng bộ Google Sheets (Tách biệt 2 sổ EUR & VND)</h3>
-      <button class="btn" onclick="closeSheetsModal()">Đóng</button>
-    </div>
-    <p style="font-size:13px; color:var(--ink-muted); margin-bottom:12px;">
-      Dán URL Web App từ Google Apps Script (`/exec`) và mã Secret Token để tự động sao lưu toàn bộ dữ liệu cả 2 sổ lên Google Drive cá nhân.
-    </p>
-    <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:14px;">
-      <input type="text" id="gsUrl" placeholder="https://script.google.com/macros/s/.../exec">
-      <input type="text" id="gsToken" placeholder="Secret Token của bạn (VD: matkhau_rieng_2026)">
-      <div class="form-row">
-        <button class="btn btn-primary" onclick="saveSheetsConfig()">Lưu & Đẩy dữ liệu lên Sheet</button>
-        <button class="btn" onclick="pullFromSheets()">Tải dữ liệu từ Sheet về</button>
-      </div>
-      <div id="gsStatus" style="font-size:12.5px; color:var(--accent-green);"></div>
-    </div>
-
-    <details>
-      <summary style="cursor:pointer; font-weight:600; font-size:13px;">Xem mã Google Apps Script để dán vào Google Sheets</summary>
-      <button class="btn" style="margin-top:8px;" onclick="copyScriptCode()">Sao chép mã Apps Script</button>
-      <pre id="appsScriptCode">const SECRET_TOKEN = "THAY_MAT_KHAU_CUA_BAN_VAO_DAY";
-
-function doPost(e) {
-  const data = JSON.parse(e.postData.contents);
-  if (data.token !== SECRET_TOKEN) {
-    return ContentService.createTextOutput(JSON.stringify({status: "error", message: "Sai Token"})).setMimeType(ContentService.MimeType.JSON);
-  }
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let sheet = ss.getSheetByName("Backup_JSON") || ss.insertSheet("Backup_JSON");
-  sheet.getRange("A1").setValue(JSON.stringify(data.payload));
-  sheet.getRange("A2").setValue("Cập nhật lúc: " + new Date().toLocaleString("vi-VN"));
-  return ContentService.createTextOutput(JSON.stringify({status: "ok"})).setMimeType(ContentService.MimeType.JSON);
-}
-
-function doGet(e) {
-  if (e.parameter.token !== SECRET_TOKEN) {
-    return ContentService.createTextOutput(JSON.stringify({status: "error", message: "Sai Token"})).setMimeType(ContentService.MimeType.JSON);
-  }
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const sheet = ss.getSheetByName("Backup_JSON");
-  const raw = sheet ? sheet.getRange("A1").getValue() : "";
-  return ContentService.createTextOutput(JSON.stringify({status: "ok", payload: raw ? JSON.parse(raw) : null})).setMimeType(ContentService.MimeType.JSON);
-}</pre>
-    </details>
-  </div>
-</div>
-
-<script>
-  const STORAGE_KEY = 'finance_dual_ledger_v2_clean';
-  const currentDefaultMonth = '2026-11';
-
-  // Khởi tạo hoàn toàn trống (không có dữ liệu mẫu tháng 9, 10, 11)
-  function createEmptyLedger() {
-    return {
-      activeMonth: currentDefaultMonth,
-      recurring: [], // { id, name, amount, category }
-      longTerm: [],  // { id, name, total, months, paidMonths }
-      months: {
-        [currentDefaultMonth]: {
-          income: 0,
-          expenses: [] // { id, name, amount, category, isRecurring, recurringId }
-        }
-      }
-    };
-  }
-
-  let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
-    activeCurrency: 'EUR',
-    rate: 27200,
-    gsUrl: '',
-    gsToken: '',
-    ledgers: {
-      EUR: createEmptyLedger(),
-      VND: createEmptyLedger()
-    }
-  };
-
-  function saveState() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    syncToSheetsSilent();
-  }
-
-  function getLedger() {
-    return state.ledgers[state.activeCurrency];
-  }
-
-  function formatMoney(val, curr = state.activeCurrency) {
-    const num = Number(val) || 0;
-    if (curr === 'EUR') {
-      return new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(num);
-    }
-    return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', maximumFractionDigits: 0 }).format(num);
-  }
-
-  // Tự động áp dụng các khoản chi cố định vào tháng đang mở nếu chưa có
-  function applyRecurringToMonth(ledger, monthKey) {
-    const mData = ledger.months[monthKey];
-    if (!mData) return;
-    ledger.recurring.forEach(rec => {
-      const exists = mData.expenses.some(e => e.recurringId === rec.id);
-      if (!exists) {
-        mData.expenses.unshift({
-          id: 'exp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-          name: rec.name,
-          amount: rec.amount,
-          category: rec.category,
-          isRecurring: true,
-          recurringId: rec.id
-        });
-      }
-    });
-  }
-
-  function switchLedger(curr) {
-    state.activeCurrency = curr;
-    document.querySelectorAll('.ledger-btn').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.curr === curr);
-    });
-    const ledger = getLedger();
-    applyRecurringToMonth(ledger, ledger.activeMonth);
-    saveState();
-    renderAll();
-  }
-
-  function changeMonth(monthKey) {
-    const ledger = getLedger();
-    ledger.activeMonth = monthKey;
-    applyRecurringToMonth(ledger, monthKey);
-    saveState();
-    renderAll();
-  }
-
-  function addNewMonth() {
-    const input = prompt('Nhập tháng mới theo định dạng YYYY-MM (ví dụ: 2026-12):', '2026-12');
-    if (!input || !/^\d{4}-\d{2}$/.test(input.trim())) {
-      if (input !== null) alert('Định dạng tháng chưa đúng (cần nhập dạng YYYY-MM, ví dụ 2026-12).');
-      return;
-    }
-    const mKey = input.trim();
-    const ledger = getLedger();
-    if (!ledger.months[mKey]) {
-      ledger.months[mKey] = { income: 0, expenses: [] };
-    }
-    ledger.activeMonth = mKey;
-    applyRecurringToMonth(ledger, mKey);
-    saveState();
-    renderAll();
-  }
-
-  function resetCurrentMonth() {
-    if (!confirm('Bạn có chắc muốn đặt thu nhập về 0 và xóa các khoản chi trong tháng này? (Các khoản chi cố định sẽ vẫn được giữ lại).')) return;
-    const ledger = getLedger();
-    ledger.months[ledger.activeMonth] = { income: 0, expenses: [] };
-    applyRecurringToMonth(ledger, ledger.activeMonth);
-    saveState();
-    renderAll();
-  }
-
-  function updateIncome(val) {
-    const ledger = getLedger();
-    ledger.months[ledger.activeMonth].income = Math.max(0, parseFloat(val) || 0);
-    saveState();
-    renderOverviewAndAdvice();
-  }
-
-  // Quản lý Chi cố định hàng tháng
-  function addRecurringItem(e) {
-    e.preventDefault();
-    const name = document.getElementById('recName').value.trim();
-    const amount = parseFloat(document.getElementById('recAmount').value);
-    const category = document.getElementById('recCategory').value;
-    if (!name || isNaN(amount) || amount <= 0) return;
-
-    const ledger = getLedger();
-    const newRec = { id: 'rec_' + Date.now(), name, amount, category };
-    ledger.recurring.push(newRec);
-    applyRecurringToMonth(ledger, ledger.activeMonth);
-
-    document.getElementById('recName').value = '';
-    document.getElementById('recAmount').value = '';
-    saveState();
-    renderAll();
-  }
-
-  function deleteRecurring(recId) {
-    const ledger = getLedger();
-    ledger.recurring = ledger.recurring.filter(r => r.id !== recId);
-    // Tùy chọn: xóa luôn khoản tự động tương ứng ở tháng hiện tại
-    const mData = ledger.months[ledger.activeMonth];
-    mData.expenses = mData.expenses.filter(e => e.recurringId !== recId);
-    saveState();
-    renderAll();
-  }
-
-  // Quản lý Chi tiêu phát sinh trong tháng
-  function addExpense(e) {
-    e.preventDefault();
-    const name = document.getElementById('expName').value.trim();
-    const amount = parseFloat(document.getElementById('expAmount').value);
-    const category = document.getElementById('expCategory').value;
-    if (!name || isNaN(amount) || amount <= 0) return;
+      <button type="button" id="btnLedger
