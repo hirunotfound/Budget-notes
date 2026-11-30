@@ -43,6 +43,7 @@
       z-index: 100;
       background: rgba(247, 246, 242, 0.95);
       backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border-line);
     }
 
@@ -60,8 +61,8 @@
     .brand { display: flex; align-items: center; gap: 10px; }
 
     .seal {
-      width: 32px;
-      height: 32px;
+      width: 34px;
+      height: 34px;
       border: 1.5px solid var(--accent-blue);
       color: var(--accent-blue);
       font-family: 'Noto Serif', serif;
@@ -71,6 +72,7 @@
       place-items: center;
       border-radius: 4px;
       transition: 0.2s;
+      background: rgba(255, 255, 255, 0.7);
     }
 
     body.mode-VND .seal {
@@ -125,6 +127,7 @@
     }
 
     .btn:hover { background: #F0EDE6; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-primary { background: var(--ink-main); color: #fff; border-color: var(--ink-main); }
     .btn-primary:hover { background: #3B3834; }
     .btn-danger { color: var(--accent-red); border-color: rgba(168, 56, 43, 0.35); }
@@ -169,6 +172,7 @@
     .card {
       background: var(--bg-card);
       backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--border-line);
       border-top: 3px solid var(--accent-blue);
       border-radius: 10px;
@@ -287,6 +291,21 @@
       overflow-x: auto;
       margin: 10px 0;
     }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #24221F;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 6px;
+      font-size: 13px;
+      z-index: 300;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+    }
+    .toast.show { opacity: 1; }
   </style>
 </head>
 <body class="mode-EUR">
@@ -302,4 +321,837 @@
     </div>
 
     <div class="ledger-tabs" role="tablist">
-      <button type="button" id="btnLedger
+      <button type="button" id="btnLedgerEUR" class="ledger-btn active" data-curr="EUR">Sổ Euro (€)</button>
+      <button type="button" id="btnLedgerVND" class="ledger-btn" data-curr="VND">Sổ VND (₫)</button>
+    </div>
+
+    <div class="header-actions">
+      <select id="monthSelect"></select>
+      <button type="button" class="btn" id="btnAddMonth">+ Tháng mới</button>
+      <button type="button" class="btn" id="btnOpenSheets">Google Sheets</button>
+    </div>
+  </div>
+
+  <nav class="quick-nav">
+    <div class="quick-nav-inner">
+      <a href="#sec-overview" class="nav-link">1. Thu nhập & Phân bổ</a>
+      <a href="#sec-recurring" class="nav-link">2. Chi cố định hàng tháng</a>
+      <a href="#sec-expenses" class="nav-link">3. Sổ chi tiêu tháng</a>
+      <a href="#sec-target" class="nav-link">4. Mục tiêu tháng sau</a>
+      <a href="#sec-longterm" class="nav-link">5. Chi dài hạn (>1 tháng)</a>
+      <a href="#sec-converter" class="nav-link">6. Quy đổi tỷ giá</a>
+    </div>
+  </nav>
+</header>
+
+<main>
+  <!-- 1. THU NHẬP & PHÂN BỔ -->
+  <section id="sec-overview" class="card">
+    <div class="section-header">
+      <h2 class="section-title">1. Thu nhập & Phân bổ tự động (<span class="curr-code">EUR</span>)</h2>
+      <div class="form-row">
+        <span style="font-size:13px; color:var(--ink-muted);">Thu nhập tháng <strong id="displayMonthLabel"></strong>:</span>
+        <input type="number" id="incomeInput" placeholder="Nhập thu nhập..." min="0" step="any" style="width:170px; font-weight:600;">
+        <button type="button" class="btn btn-danger" id="btnResetMonth">Làm trống tháng</button>
+      </div>
+    </div>
+
+    <div class="grid-4">
+      <div class="stat-box">
+        <div class="stat-label">Thiết yếu (Mục tiêu ≤ 50%)</div>
+        <div class="stat-value" id="statEssential">0</div>
+        <div class="stat-sub" id="subEssential">Hạn mức tối đa: 0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Chi khác (Dự kiến, Xã giao, Tự thưởng ≤ 10%)</div>
+        <div class="stat-value" id="statLifestyle">0</div>
+        <div class="stat-sub" id="subLifestyle">Hạn mức tối đa: 0</div>
+      </div>
+      <div class="stat-box" style="border-left: 3px solid var(--accent-blue);">
+        <div class="stat-label">Trích Quỹ dự phòng (15%)</div>
+        <div class="stat-value" id="statEmergency">0</div>
+        <div class="stat-sub" id="subEmergency">Còn lại thực tế: 0</div>
+      </div>
+      <div class="stat-box" style="border-left: 3px solid var(--accent-green);">
+        <div class="stat-label">Đầu tư / Tích lũy tương lai (25%)</div>
+        <div class="stat-value" id="statFuture">0</div>
+        <div class="stat-sub" id="subFuture">Thặng dư sau chi tiêu: 0</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. CHI CỐ ĐỊNH ĐỊNH KỲ -->
+  <section id="sec-recurring" class="card card-tea">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">2. Chi cố định định kỳ hàng tháng (<span class="curr-code">EUR</span>)</h2>
+        <div style="font-size:12.5px; color:var(--ink-muted);">Nhập 1 lần (Netflix, Spotify, tiền nhà, gym...). Hệ thống tự động trừ mỗi tháng.</div>
+      </div>
+      <span class="badge" id="recurringTotalBadge">Tổng cố định: 0</span>
+    </div>
+
+    <form class="form-row" id="formRecurring">
+      <input type="text" id="recName" placeholder="Tên dịch vụ (VD: Netflix, Spotify, Tiền nhà...)" required style="flex:2; min-width:200px;">
+      <input type="number" id="recAmount" placeholder="Số tiền hàng tháng" required min="0.01" step="any" style="flex:1; min-width:130px;">
+      <select id="recCategory">
+        <option value="Thiết yếu">Thiết yếu</option>
+        <option value="Tự thưởng">Tự thưởng</option>
+        <option value="Dự kiến">Dự kiến</option>
+        <option value="Xã giao">Xã giao</option>
+        <option value="Khác">Khác</option>
+      </select>
+      <button type="submit" class="btn btn-primary">+ Lưu khoản cố định</button>
+    </form>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Tên khoản cố định</th>
+            <th>Nhóm</th>
+            <th>Số tiền / tháng</th>
+            <th>Trạng thái</th>
+            <th style="text-align:right;">Thao tác</th>
+          </tr>
+        </thead>
+        <tbody id="recurringTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 3. SỔ CHI TIÊU THÁNG HIỆN TẠI -->
+  <section id="sec-expenses" class="card">
+    <div class="section-header">
+      <h2 class="section-title">3. Chi tiết chi tiêu tháng <span id="expenseMonthTitle"></span> (<span class="curr-code">EUR</span>)</h2>
+      <div class="form-row">
+        <select id="filterCat">
+          <option value="ALL">Tất cả nhóm</option>
+          <option value="Thiết yếu">Thiết yếu</option>
+          <option value="Dự kiến">Dự kiến</option>
+          <option value="Xã giao">Xã giao</option>
+          <option value="Tự thưởng">Tự thưởng</option>
+          <option value="Khác">Khác</option>
+        </select>
+        <span class="badge" id="totalExpenseBadge">Tổng chi tháng: 0</span>
+      </div>
+    </div>
+
+    <form class="form-row" id="formExpense">
+      <input type="text" id="expName" placeholder="Khoản chi phát sinh (VD: Siêu thị, Ăn tối...)" required style="flex:2; min-width:200px;">
+      <input type="number" id="expAmount" placeholder="Số tiền" required min="0.01" step="any" style="flex:1; min-width:130px;">
+      <select id="expCategory">
+        <option value="Thiết yếu">Thiết yếu</option>
+        <option value="Dự kiến">Dự kiến</option>
+        <option value="Xã giao">Xã giao</option>
+        <option value="Tự thưởng">Tự thưởng</option>
+        <option value="Khác">Khác</option>
+      </select>
+      <button type="submit" class="btn btn-primary">+ Thêm khoản chi</button>
+    </form>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Khoản chi</th>
+            <th>Nhóm</th>
+            <th>Loại</th>
+            <th>Số tiền</th>
+            <th style="text-align:right;">Xóa</th>
+          </tr>
+        </thead>
+        <tbody id="expenseTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 4. GỢI Ý MỤC TIÊU THÁNG SAU -->
+  <section id="sec-target" class="card">
+    <div class="section-header">
+      <h2 class="section-title">4. Đánh giá & Mục tiêu tháng sau (<span class="curr-code">EUR</span>)</h2>
+    </div>
+    <div id="adviceBox" style="font-size:14px; line-height:1.65;"></div>
+  </section>
+
+  <!-- 5. SỔ CHI TIÊU DÀI HẠN (> 1 THÁNG) -->
+  <section id="sec-longterm" class="card">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">5. Sổ chi tiêu dài hạn (Kỳ hạn > 1 tháng — <span class="curr-code">EUR</span>)</h2>
+        <div style="font-size:12.5px; color:var(--ink-muted);">Theo dõi trả góp, bảo hiểm năm, học phí... và trích từng kỳ vào sổ tháng.</div>
+      </div>
+    </div>
+
+    <form class="form-row" id="formLongTerm">
+      <input type="text" id="ltName" placeholder="Tên khoản dài hạn (VD: Bảo hiểm năm, Trả góp máy...)" required style="flex:2; min-width:190px;">
+      <input type="number" id="ltTotal" placeholder="Tổng giá trị" required min="1" step="any" style="flex:1; min-width:120px;">
+      <input type="number" id="ltMonths" placeholder="Số tháng" required min="2" max="120" style="width:105px;">
+      <button type="submit" class="btn btn-primary">+ Thêm mục dài hạn</button>
+    </form>
+
+    <div id="longTermList" class="grid-2" style="margin-top:16px;"></div>
+  </section>
+
+  <!-- 6. CÔNG CỤ QUY ĐỔI TỶ GIÁ NHANH -->
+  <section id="sec-converter" class="card">
+    <div class="section-header">
+      <h2 class="section-title">6. Công cụ quy đổi tỷ giá tham khảo (EUR ↔ VND)</h2>
+      <div class="form-row">
+        <span style="font-size:12.5px;">Tỷ giá: 1 EUR =</span>
+        <input type="number" id="rateInput" value="27200" style="width:110px;">
+        <span style="font-size:12.5px;">VND</span>
+      </div>
+    </div>
+    <div class="form-row">
+      <div style="flex:1; min-width:200px;">
+        <label style="font-size:12px; color:var(--ink-muted); display:block; margin-bottom:4px;">Euro (€)</label>
+        <input type="number" id="convEur" placeholder="Nhập EUR..." style="width:100%;">
+      </div>
+      <div style="padding-top:18px; font-weight:700;">⇄</div>
+      <div style="flex:1; min-width:200px;">
+        <label style="font-size:12px; color:var(--ink-muted); display:block; margin-bottom:4px;">Việt Nam Đồng (₫)</label>
+        <input type="number" id="convVnd" placeholder="Nhập VND..." style="width:100%;">
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- MODAL THÊM THÁNG MỚI -->
+<div id="addMonthModal" class="modal-backdrop">
+  <div class="modal" style="max-width:420px;">
+    <div class="section-header">
+      <h3 class="section-title">Thêm tháng mới (<span class="curr-code">EUR</span>)</h3>
+      <button type="button" class="btn" id="btnCloseAddMonth">Đóng</button>
+    </div>
+    <form id="formAddMonth" style="display:flex; flex-direction:column; gap:12px;">
+      <div>
+        <label style="font-size:13px; color:var(--ink-muted); display:block; margin-bottom:4px;">Chọn tháng & năm:</label>
+        <input type="month" id="newMonthPicker" value="2026-12" required style="width:100%; padding:8px 11px; border:1px solid var(--border-line); border-radius:6px;">
+      </div>
+      <p style="font-size:12.5px; color:var(--ink-muted);">Các khoản chi cố định hàng tháng sẽ tự động được chèn vào tháng mới này.</p>
+      <div class="form-row" style="justify-content:flex-end;">
+        <button type="submit" class="btn btn-primary">Tạo tháng</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL XÁC NHẬN LÀM TRỐNG THÁNG -->
+<div id="resetMonthModal" class="modal-backdrop">
+  <div class="modal" style="max-width:420px;">
+    <div class="section-header">
+      <h3 class="section-title">Làm trống tháng <span id="resetModalMonthLabel"></span>?</h3>
+      <button type="button" class="btn" id="btnCloseResetModal">Hủy</button>
+    </div>
+    <p style="font-size:13.5px; color:var(--ink-muted); margin-bottom:16px;">
+      Thu nhập tháng này sẽ đặt về <strong>0</strong> và toàn bộ khoản chi phát sinh sẽ bị xóa. Các khoản chi cố định định kỳ vẫn được giữ lại.
+    </p>
+    <div class="form-row" style="justify-content:flex-end;">
+      <button type="button" class="btn btn-danger" id="btnConfirmResetMonth">Xác nhận làm trống</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL GOOGLE SHEETS -->
+<div id="sheetsModal" class="modal-backdrop">
+  <div class="modal">
+    <div class="section-header">
+      <h3 class="section-title">Đồng bộ Google Sheets (Tách biệt 2 sổ EUR & VND)</h3>
+      <button type="button" class="btn" id="btnCloseSheets">Đóng</button>
+    </div>
+    <p style="font-size:13px; color:var(--ink-muted); margin-bottom:12px;">
+      Dán URL Web App từ Google Apps Script (`/exec`) và mã Secret Token để tự động sao lưu toàn bộ dữ liệu cả 2 sổ lên Google Drive cá nhân.
+    </p>
+    <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:14px;">
+      <input type="text" id="gsUrl" placeholder="https://script.google.com/macros/s/.../exec">
+      <input type="text" id="gsToken" placeholder="Secret Token của bạn (VD: matkhau_rieng_2026)">
+      <div class="form-row">
+        <button type="button" class="btn btn-primary" id="btnSaveSheets">Lưu & Đẩy dữ liệu lên Sheet</button>
+        <button type="button" class="btn" id="btnPullSheets">Tải dữ liệu từ Sheet về</button>
+      </div>
+      <div id="gsStatus" style="font-size:12.5px; color:var(--accent-green);"></div>
+    </div>
+
+    <details>
+      <summary style="cursor:pointer; font-weight:600; font-size:13px;">Xem mã Google Apps Script để dán vào Google Sheets</summary>
+      <button type="button" class="btn" style="margin-top:8px;" id="btnCopyScript">Sao chép mã Apps Script</button>
+      <pre id="appsScriptCode">const SECRET_TOKEN = "THAY_MAT_KHAU_CUA_BAN_VAO_DAY";
+
+function doPost(e) {
+  const data = JSON.parse(e.postData.contents);
+  if (data.token !== SECRET_TOKEN) {
+    return ContentService.createTextOutput(JSON.stringify({status: "error", message: "Sai Token"})).setMimeType(ContentService.MimeType.JSON);
+  }
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName("Backup_JSON") || ss.insertSheet("Backup_JSON");
+  sheet.getRange("A1").setValue(JSON.stringify(data.payload));
+  sheet.getRange("A2").setValue("Cập nhật lúc: " + new Date().toLocaleString("vi-VN"));
+  return ContentService.createTextOutput(JSON.stringify({status: "ok"})).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet(e) {
+  if (e.parameter.token !== SECRET_TOKEN) {
+    return ContentService.createTextOutput(JSON.stringify({status: "error", message: "Sai Token"})).setMimeType(ContentService.MimeType.JSON);
+  }
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheetByName("Backup_JSON");
+  const raw = sheet ? sheet.getRange("A1").getValue() : "";
+  return ContentService.createTextOutput(JSON.stringify({status: "ok", payload: raw ? JSON.parse(raw) : null})).setMimeType(ContentService.MimeType.JSON);
+}</pre>
+    </details>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const STORAGE_KEY = 'finance_dual_ledger_v4';
+  const DEFAULT_MONTH = '2026-11';
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  function createEmptyLedger() {
+    return {
+      activeMonth: DEFAULT_MONTH,
+      recurring: [],
+      longTerm: [],
+      months: {
+        [DEFAULT_MONTH]: { income: 0, expenses: [] }
+      }
+    };
+  }
+
+  function loadAndNormalizeState() {
+    let raw = null;
+    try {
+      raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    } catch (e) { raw = null; }
+
+    const base = {
+      activeCurrency: 'EUR',
+      rate: 27200,
+      gsUrl: '',
+      gsToken: '',
+      ledgers: {
+        EUR: createEmptyLedger(),
+        VND: createEmptyLedger()
+      }
+    };
+
+    if (!raw || typeof raw !== 'object') return base;
+
+    base.activeCurrency = (raw.activeCurrency === 'VND') ? 'VND' : 'EUR';
+    base.rate = Number(raw.rate) || 27200;
+    base.gsUrl = raw.gsUrl || '';
+    base.gsToken = raw.gsToken || '';
+
+    if (raw.ledgers && typeof raw.ledgers === 'object') {
+      ['EUR', 'VND'].forEach(curr => {
+        if (raw.ledgers[curr] && typeof raw.ledgers[curr] === 'object') {
+          const l = raw.ledgers[curr];
+          base.ledgers[curr].activeMonth = l.activeMonth || DEFAULT_MONTH;
+          base.ledgers[curr].recurring = Array.isArray(l.recurring) ? l.recurring : [];
+          base.ledgers[curr].longTerm = Array.isArray(l.longTerm) ? l.longTerm : [];
+          base.ledgers[curr].months = (l.months && typeof l.months === 'object' && Object.keys(l.months).length > 0)
+            ? l.months
+            : { [DEFAULT_MONTH]: { income: 0, expenses: [] } };
+          if (!base.ledgers[curr].months[base.ledgers[curr].activeMonth]) {
+            base.ledgers[curr].activeMonth = Object.keys(base.ledgers[curr].months)[0];
+          }
+        }
+      });
+    }
+    return base;
+  }
+
+  let state = loadAndNormalizeState();
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {}
+    syncToSheetsSilent();
+  }
+
+  function getLedger() {
+    if (!state.ledgers[state.activeCurrency]) {
+      state.ledgers[state.activeCurrency] = createEmptyLedger();
+    }
+    return state.ledgers[state.activeCurrency];
+  }
+
+  function formatMoney(val, curr = state.activeCurrency) {
+    const num = Number(val) || 0;
+    try {
+      if (curr === 'EUR') {
+        return new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(num);
+      }
+      return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', maximumFractionDigits: 0 }).format(num);
+    } catch (e) {
+      return curr === 'EUR' ? `${num.toFixed(2)} €` : `${Math.round(num)} ₫`;
+    }
+  }
+
+  function applyRecurringToMonth(ledger, monthKey) {
+    const mData = ledger.months[monthKey];
+    if (!mData) return;
+    if (!Array.isArray(mData.expenses)) mData.expenses = [];
+    ledger.recurring.forEach(rec => {
+      const exists = mData.expenses.some(e => e.recurringId === rec.id);
+      if (!exists) {
+        mData.expenses.unshift({
+          id: 'exp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          name: rec.name,
+          amount: Number(rec.amount) || 0,
+          category: rec.category || 'Thiết yếu',
+          isRecurring: true,
+          recurringId: rec.id
+        });
+      }
+    });
+  }
+
+  function switchLedger(curr) {
+    state.activeCurrency = (curr === 'VND') ? 'VND' : 'EUR';
+    const ledger = getLedger();
+    applyRecurringToMonth(ledger, ledger.activeMonth);
+    saveState();
+    renderAll();
+    showToast(curr === 'EUR' ? 'Đã chuyển sang Sổ Euro (€)' : 'Đã chuyển sang Sổ VND (₫)');
+  }
+
+  // Gắn sự kiện chuyển đổi 2 sổ
+  document.getElementById('btnLedgerEUR').addEventListener('click', () => switchLedger('EUR'));
+  document.getElementById('btnLedgerVND').addEventListener('click', () => switchLedger('VND'));
+
+  document.getElementById('monthSelect').addEventListener('change', (e) => {
+    const ledger = getLedger();
+    ledger.activeMonth = e.target.value;
+    applyRecurringToMonth(ledger, ledger.activeMonth);
+    saveState();
+    renderAll();
+  });
+
+  // Modal thêm tháng mới (thay thế prompt() bị chặn)
+  const addMonthModal = document.getElementById('addMonthModal');
+  document.getElementById('btnAddMonth').addEventListener('click', () => {
+    addMonthModal.classList.add('open');
+  });
+  document.getElementById('btnCloseAddMonth').addEventListener('click', () => {
+    addMonthModal.classList.remove('open');
+  });
+  document.getElementById('formAddMonth').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const mKey = document.getElementById('newMonthPicker').value;
+    if (!mKey) return;
+    const ledger = getLedger();
+    if (!ledger.months[mKey]) {
+      ledger.months[mKey] = { income: 0, expenses: [] };
+    }
+    ledger.activeMonth = mKey;
+    applyRecurringToMonth(ledger, mKey);
+    saveState();
+    addMonthModal.classList.remove('open');
+    renderAll();
+    showToast(`Đã mở tháng ${mKey}`);
+  });
+
+  // Modal làm trống tháng (thay thế confirm() bị chặn)
+  const resetMonthModal = document.getElementById('resetMonthModal');
+  document.getElementById('btnResetMonth').addEventListener('click', () => {
+    document.getElementById('resetModalMonthLabel').textContent = getLedger().activeMonth;
+    resetMonthModal.classList.add('open');
+  });
+  document.getElementById('btnCloseResetModal').addEventListener('click', () => {
+    resetMonthModal.classList.remove('open');
+  });
+  document.getElementById('btnConfirmResetMonth').addEventListener('click', () => {
+    const ledger = getLedger();
+    ledger.months[ledger.activeMonth] = { income: 0, expenses: [] };
+    applyRecurringToMonth(ledger, ledger.activeMonth);
+    saveState();
+    resetMonthModal.classList.remove('open');
+    renderAll();
+    showToast('Đã đặt lại dữ liệu tháng về 0');
+  });
+
+  document.getElementById('incomeInput').addEventListener('input', (e) => {
+    const ledger = getLedger();
+    ledger.months[ledger.activeMonth].income = Math.max(0, parseFloat(e.target.value) || 0);
+    saveState();
+    renderOverviewAndAdvice();
+  });
+
+  document.getElementById('formRecurring').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = document.getElementById('recName').value.trim();
+    const amount = parseFloat(document.getElementById('recAmount').value);
+    const category = document.getElementById('recCategory').value;
+    if (!name || isNaN(amount) || amount <= 0) return;
+
+    const ledger = getLedger();
+    ledger.recurring.push({ id: 'rec_' + Date.now(), name, amount, category });
+    applyRecurringToMonth(ledger, ledger.activeMonth);
+
+    document.getElementById('recName').value = '';
+    document.getElementById('recAmount').value = '';
+    saveState();
+    renderAll();
+    showToast('Đã lưu khoản chi cố định');
+  });
+
+  document.getElementById('formExpense').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = document.getElementById('expName').value.trim();
+    const amount = parseFloat(document.getElementById('expAmount').value);
+    const category = document.getElementById('expCategory').value;
+    if (!name || isNaN(amount) || amount <= 0) return;
+
+    const ledger = getLedger();
+    ledger.months[ledger.activeMonth].expenses.unshift({
+      id: 'exp_' + Date.now(),
+      name,
+      amount,
+      category,
+      isRecurring: false
+    });
+
+    document.getElementById('expName').value = '';
+    document.getElementById('expAmount').value = '';
+    saveState();
+    renderAll();
+    showToast('Đã thêm khoản chi');
+  });
+
+  document.getElementById('filterCat').addEventListener('change', renderAll);
+
+  document.getElementById('formLongTerm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = document.getElementById('ltName').value.trim();
+    const total = parseFloat(document.getElementById('ltTotal').value);
+    const months = parseInt(document.getElementById('ltMonths').value, 10);
+    if (!name || isNaN(total) || isNaN(months) || months < 2) return;
+
+    const ledger = getLedger();
+    ledger.longTerm.push({ id: 'lt_' + Date.now(), name, total, months, paidMonths: 0 });
+
+    document.getElementById('ltName').value = '';
+    document.getElementById('ltTotal').value = '';
+    document.getElementById('ltMonths').value = '';
+    saveState();
+    renderAll();
+    showToast('Đã thêm mục chi dài hạn');
+  });
+
+  // Quy đổi tỷ giá
+  document.getElementById('rateInput').addEventListener('change', (e) => {
+    state.rate = parseFloat(e.target.value) || 27200;
+    saveState();
+  });
+  document.getElementById('convEur').addEventListener('input', (e) => {
+    const eur = parseFloat(e.target.value);
+    document.getElementById('convVnd').value = isNaN(eur) ? '' : Math.round(eur * state.rate);
+  });
+  document.getElementById('convVnd').addEventListener('input', (e) => {
+    const vnd = parseFloat(e.target.value);
+    document.getElementById('convEur').value = isNaN(vnd) ? '' : (vnd / state.rate).toFixed(2);
+  });
+
+  function renderAll() {
+    const curr = state.activeCurrency;
+    const ledger = getLedger();
+
+    document.body.className = 'mode-' + curr;
+    document.getElementById('brandSeal').textContent = curr;
+    document.getElementById('btnLedgerEUR').classList.toggle('active', curr === 'EUR');
+    document.getElementById('btnLedgerVND').classList.toggle('active', curr === 'VND');
+
+    const labelEl = document.getElementById('activeLedgerLabel');
+    if (curr === 'EUR') {
+      labelEl.textContent = 'Đang mở: Sổ Euro (€)';
+      labelEl.style.color = 'var(--accent-blue)';
+    } else {
+      labelEl.textContent = 'Đang mở: Sổ VND (₫)';
+      labelEl.style.color = 'var(--accent-red)';
+    }
+
+    document.querySelectorAll('.curr-code').forEach(el => el.textContent = curr);
+
+    const monthSelect = document.getElementById('monthSelect');
+    const sortedMonths = Object.keys(ledger.months).sort().reverse();
+    monthSelect.innerHTML = sortedMonths.map(m =>
+      `<option value="${m}" ${m === ledger.activeMonth ? 'selected' : ''}>Tháng ${m}</option>`
+    ).join('');
+
+    document.getElementById('displayMonthLabel').textContent = ledger.activeMonth;
+    document.getElementById('expenseMonthTitle').textContent = ledger.activeMonth;
+
+    const mData = ledger.months[ledger.activeMonth] || { income: 0, expenses: [] };
+    const incomeInput = document.getElementById('incomeInput');
+    if (document.activeElement !== incomeInput) {
+      incomeInput.value = mData.income || '';
+    }
+
+    renderRecurring();
+    renderExpenses();
+    renderLongTerm();
+    renderOverviewAndAdvice();
+  }
+
+  function renderRecurring() {
+    const ledger = getLedger();
+    const tbody = document.getElementById('recurringTableBody');
+    const totalRec = ledger.recurring.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+    document.getElementById('recurringTotalBadge').textContent = `Tổng cố định: ${formatMoney(totalRec)}/tháng`;
+
+    if (ledger.recurring.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5" style="color:var(--ink-muted); text-align:center;">Chưa có khoản cố định nào trong sổ ${state.activeCurrency}.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = ledger.recurring.map(r => `
+      <tr>
+        <td><strong>${r.name}</strong></td>
+        <td><span class="tag">${r.category}</span></td>
+        <td><strong>${formatMoney(r.amount)}</strong></td>
+        <td><span class="tag tag-fixed">Tự trừ mỗi tháng</span></td>
+        <td style="text-align:right;"><button type="button" class="btn btn-danger btn-del-rec" data-id="${r.id}">Gỡ bỏ</button></td>
+      </tr>
+    `).join('');
+
+    tbody.querySelectorAll('.btn-del-rec').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const recId = btn.dataset.id;
+        ledger.recurring = ledger.recurring.filter(r => r.id !== recId);
+        const mData = ledger.months[ledger.activeMonth];
+        if (mData && Array.isArray(mData.expenses)) {
+          mData.expenses = mData.expenses.filter(e => e.recurringId !== recId);
+        }
+        saveState();
+        renderAll();
+      });
+    });
+  }
+
+  function renderExpenses() {
+    const ledger = getLedger();
+    const mData = ledger.months[ledger.activeMonth] || { income: 0, expenses: [] };
+    const filter = document.getElementById('filterCat').value;
+    const tbody = document.getElementById('expenseTableBody');
+
+    const totalAll = mData.expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+    document.getElementById('totalExpenseBadge').textContent = `Tổng chi tháng: ${formatMoney(totalAll)}`;
+
+    const filtered = filter === 'ALL' ? mData.expenses : mData.expenses.filter(e => e.category === filter);
+    if (filtered.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5" style="color:var(--ink-muted); text-align:center;">Chưa có khoản chi nào trong mục này.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = filtered.map(e => `
+      <tr>
+        <td>${e.name}</td>
+        <td><span class="tag">${e.category}</span></td>
+        <td>${e.isRecurring ? '<span class="tag tag-fixed">Cố định tự động</span>' : '<span style="color:var(--ink-muted); font-size:12px;">Phát sinh</span>'}</td>
+        <td><strong>${formatMoney(e.amount)}</strong></td>
+        <td style="text-align:right;"><button type="button" class="btn btn-danger btn-del-exp" data-id="${e.id}">Xóa</button></td>
+      </tr>
+    `).join('');
+
+    tbody.querySelectorAll('.btn-del-exp').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const expId = btn.dataset.id;
+        mData.expenses = mData.expenses.filter(e => e.id !== expId);
+        saveState();
+        renderAll();
+      });
+    });
+  }
+
+  function renderLongTerm() {
+    const ledger = getLedger();
+    const container = document.getElementById('longTermList');
+    if (ledger.longTerm.length === 0) {
+      container.innerHTML = `<div style="color:var(--ink-muted); font-size:13px;">Chưa có khoản chi dài hạn nào trong sổ ${state.activeCurrency}.</div>`;
+      return;
+    }
+
+    container.innerHTML = ledger.longTerm.map(lt => {
+      const perMonth = lt.total / lt.months;
+      const pct = Math.min(100, Math.round((lt.paidMonths / lt.months) * 100));
+      const done = lt.paidMonths >= lt.months;
+      return `
+        <div class="stat-box">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong>${lt.name}</strong>
+            <span class="badge">${lt.paidMonths}/${lt.months} tháng</span>
+          </div>
+          <div class="progress-bg"><div class="progress-fill" style="width:${pct}%"></div></div>
+          <div style="font-size:12.5px; color:var(--ink-muted); margin-bottom:10px;">
+            Tổng: <strong>${formatMoney(lt.total)}</strong> • Trích mỗi tháng: <strong>${formatMoney(perMonth)}</strong>
+          </div>
+          <div class="form-row">
+            <button type="button" class="btn btn-primary btn-pay-lt" data-id="${lt.id}" ${done ? 'disabled' : ''}>
+              ${done ? 'Đã hoàn tất' : '+ Đưa kỳ này vào sổ tháng'}
+            </button>
+            <button type="button" class="btn btn-danger btn-del-lt" data-id="${lt.id}">Xóa</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    container.querySelectorAll('.btn-pay-lt').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = ledger.longTerm.find(x => x.id === btn.dataset.id);
+        if (!item || item.paidMonths >= item.months) return;
+        const monthlyShare = item.total / item.months;
+        item.paidMonths += 1;
+        ledger.months[ledger.activeMonth].expenses.unshift({
+          id: 'exp_' + Date.now(),
+          name: `${item.name} (Kỳ ${item.paidMonths}/${item.months})`,
+          amount: Number(monthlyShare.toFixed(2)),
+          category: 'Dự kiến',
+          isRecurring: false
+        });
+        saveState();
+        renderAll();
+        showToast('Đã đưa kỳ thanh toán vào sổ tháng');
+      });
+    });
+
+    container.querySelectorAll('.btn-del-lt').forEach(btn => {
+      btn.addEventListener('click', () => {
+        ledger.longTerm = ledger.longTerm.filter(x => x.id !== btn.dataset.id);
+        saveState();
+        renderAll();
+      });
+    });
+  }
+
+  function renderOverviewAndAdvice() {
+    const ledger = getLedger();
+    const mData = ledger.months[ledger.activeMonth] || { income: 0, expenses: [] };
+    const income = Number(mData.income) || 0;
+
+    const essentialSpent = mData.expenses.filter(e => e.category === 'Thiết yếu').reduce((s, e) => s + (Number(e.amount) || 0), 0);
+    const otherSpent = mData.expenses.filter(e => e.category !== 'Thiết yếu').reduce((s, e) => s + (Number(e.amount) || 0), 0);
+    const surplus = income - (essentialSpent + otherSpent);
+
+    const targetEssential = income * 0.5;
+    const targetOther = income * 0.1;
+    const targetEmergency = income * 0.15;
+    const targetFuture = income * 0.25;
+
+    document.getElementById('statEssential').textContent = formatMoney(essentialSpent);
+    document.getElementById('subEssential').textContent = `Ngưỡng 50%: ${formatMoney(targetEssential)}`;
+
+    document.getElementById('statLifestyle').textContent = formatMoney(otherSpent);
+    document.getElementById('subLifestyle').textContent = `Ngưỡng 10%: ${formatMoney(targetOther)}`;
+
+    document.getElementById('statEmergency').textContent = formatMoney(targetEmergency);
+    document.getElementById('subEmergency').textContent = surplus >= 0
+      ? `Khả dụng thực tế: ${formatMoney(surplus * 0.375)}`
+      : `Đang thâm hụt: ${formatMoney(Math.abs(surplus))}`;
+
+    document.getElementById('statFuture').textContent = formatMoney(targetFuture);
+    document.getElementById('subFuture').textContent = `Tổng dư hiện tại: ${formatMoney(surplus)}`;
+
+    const adviceBox = document.getElementById('adviceBox');
+    if (income === 0) {
+      adviceBox.innerHTML = `<p style="color:var(--ink-muted);">Nhập số tiền thu nhập tháng <strong>${ledger.activeMonth}</strong> ở mục 1 để hệ thống tính toán ngưỡng chi tiêu và mục tiêu kiếm thêm cho sổ ${state.activeCurrency}.</p>`;
+      return;
+    }
+
+    const essRatio = (essentialSpent / income) * 100;
+    if (essentialSpent > targetEssential) {
+      const neededIncome = essentialSpent * 2;
+      const gap = neededIncome - income;
+      adviceBox.innerHTML = `
+        <p>• <strong>Cảnh báo chi thiết yếu:</strong> Chi phí thiết yếu đang chiếm <strong>${essRatio.toFixed(1)}%</strong> thu nhập (vượt ngưỡng 50% là <strong>${formatMoney(essentialSpent - targetEssential)}</strong>).</p>
+        <p>• <strong>Mục tiêu kiếm thêm tháng sau:</strong> Để giữ nguyên mức chi tiêu này mà vẫn đảm bảo đủ 40% cho dự phòng và tương lai, thu nhập tháng sau cần đạt tối thiểu <strong>${formatMoney(neededIncome)}</strong> (tức cần kiếm thêm <strong>+${formatMoney(gap)}</strong>).</p>
+      `;
+    } else {
+      const nextIncomeTarget = income * 1.15;
+      adviceBox.innerHTML = `
+        <p>• <strong>Cân đối tốt:</strong> Chi phí thiết yếu đang ở mức <strong>${essRatio.toFixed(1)}%</strong> (nằm trong giới hạn ≤ 50%).</p>
+        <p>• <strong>Mục tiêu tháng sau:</strong> Đặt mục tiêu tăng thu nhập thêm 15% lên mức <strong>${formatMoney(nextIncomeTarget)}</strong> và giữ trần chi tiêu sinh hoạt không vượt quá <strong>${formatMoney(targetEssential + targetOther)}</strong>.</p>
+      `;
+    }
+  }
+
+  // Google Sheets Modal
+  document.getElementById('btnOpenSheets').addEventListener('click', () => {
+    document.getElementById('gsUrl').value = state.gsUrl || '';
+    document.getElementById('gsToken').value = state.gsToken || '';
+    document.getElementById('sheetsModal').classList.add('open');
+  });
+  document.getElementById('btnCloseSheets').addEventListener('click', () => {
+    document.getElementById('sheetsModal').classList.remove('open');
+  });
+  document.getElementById('btnCopyScript').addEventListener('click', () => {
+    const codeText = document.getElementById('appsScriptCode').textContent;
+    const temp = document.createElement('textarea');
+    temp.value = codeText;
+    document.body.appendChild(temp);
+    temp.select();
+    document.execCommand('copy');
+    document.body.removeChild(temp);
+    showToast('Đã sao chép mã Google Apps Script');
+  });
+  document.getElementById('btnSaveSheets').addEventListener('click', async () => {
+    state.gsUrl = document.getElementById('gsUrl').value.trim();
+    state.gsToken = document.getElementById('gsToken').value.trim();
+    saveState();
+    const statusEl = document.getElementById('gsStatus');
+    if (!state.gsUrl) { statusEl.textContent = 'Đã xóa cấu hình URL.'; return; }
+    statusEl.textContent = 'Đang đồng bộ dữ liệu lên Google Sheets...';
+    try {
+      const res = await fetch(state.gsUrl, { method: 'POST', body: JSON.stringify({ token: state.gsToken, payload: state }) });
+      const json = await res.json();
+      statusEl.textContent = json.status === 'ok' ? 'Đã đồng bộ thành công cả 2 sổ EUR và VND!' : 'Lỗi: ' + json.message;
+    } catch (err) {
+      statusEl.textContent = 'Không thể kết nối tới URL. Hãy kiểm tra lại quyền triển khai Apps Script.';
+    }
+  });
+  document.getElementById('btnPullSheets').addEventListener('click', async () => {
+    const url = document.getElementById('gsUrl').value.trim();
+    const token = document.getElementById('gsToken').value.trim();
+    const statusEl = document.getElementById('gsStatus');
+    if (!url) return;
+    statusEl.textContent = 'Đang tải dữ liệu từ Google Sheets...';
+    try {
+      const res = await fetch(`${url}?token=${encodeURIComponent(token)}`);
+      const json = await res.json();
+      if (json.status === 'ok' && json.payload) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(json.payload));
+        state = loadAndNormalizeState();
+        renderAll();
+        statusEl.textContent = 'Đã khôi phục dữ liệu từ Google Sheets thành công!';
+      } else {
+        statusEl.textContent = 'Không tìm thấy dữ liệu hoặc sai Secret Token.';
+      }
+    } catch (err) {
+      statusEl.textContent = 'Lỗi khi tải dữ liệu từ Google Sheets.';
+    }
+  });
+
+  function syncToSheetsSilent() {
+    if (!state.gsUrl || !state.gsToken) return;
+    fetch(state.gsUrl, { method: 'POST', body: JSON.stringify({ token: state.gsToken, payload: state }) }).catch(() => {});
+  }
+
+  document.getElementById('rateInput').value = state.rate;
+  applyRecurringToMonth(getLedger(), getLedger().activeMonth);
+  renderAll();
+});
+</script>
+</body>
+</html>
